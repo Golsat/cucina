@@ -92,7 +92,7 @@ body {
   color: var(--curry-d);
   letter-spacing: -0.015em;
 }
-.header-actions { display: flex; align-items: center; gap: 10px; }
+.header-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
 .btn-wake {
   display: inline-flex;
   align-items: center;
@@ -493,6 +493,8 @@ textarea.form-input { min-height: 100px; resize: vertical; }
       <span>👨‍🍳</span> <span>Cucina di Gianluca</span>
     </div>
     <div class="header-actions">
+      <span id="appVersionLabel" style="font-size:0.75rem; color:var(--ink-muted);"></span>
+      <button class="btn-wake" id="updateBtn" onclick="checkUpdate()">🔄 Cerca aggiornamenti</button>
       <button class="btn-wake" id="screenWakeBtn" onclick="toggleScreenWake()">
         <span>💡</span> <span id="screenWakeLabel">Tieni schermo acceso</span>
       </button>
@@ -1333,6 +1335,37 @@ function showToast(msg) {
 // --- SERVICE WORKER (uso offline) ---
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+// --- VERSIONE E AGGIORNAMENTO ---
+// Numero e data sono inseriti da strumenti/pubblica_github.py: non modificare a mano.
+const APP_NUMERO = 1;
+const APP_DATA = '16/12/2026';
+document.getElementById('appVersionLabel').textContent =
+  APP_NUMERO ? `Aggiornamento n. ${APP_NUMERO} del ${APP_DATA}` : 'Copia locale';
+
+async function checkUpdate() {
+  const btn = document.getElementById('updateBtn');
+  btn.disabled = true;
+  try {
+    const res = await fetch('versione.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) throw new Error(res.status);
+    const online = await res.json();
+    if (online.numero <= APP_NUMERO) {
+      showToast(`Hai già l'ultima versione (n. ${APP_NUMERO})`);
+    } else {
+      showToast(`Scarico l'aggiornamento n. ${online.numero}...`);
+      if ('serviceWorker' in navigator) {
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (reg) await reg.update();
+      }
+      await Promise.all(['./', 'index.html'].map(u => fetch(u, { cache: 'reload' })));
+      location.reload();
+    }
+  } catch (e) {
+    showToast('Non riesco a controllare: verifica la connessione');
+  }
+  btn.disabled = false;
 }
 
 // --- AVVIO APP ---
