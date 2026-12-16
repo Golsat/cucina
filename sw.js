@@ -1,8 +1,9 @@
 // Service worker: cache offline di tutta l'app. Incrementa VERSION quando modifichi i file.
-const VERSION = 'cucina-ba63cc1036';
+const VERSION = 'cucina-d937b34f47';
 const FILES = [
   './',
   './FARAONA/DASHBOARD-FARAONA.html',
+  './FARAONA/assets/dish_final.jpg',
   './FIORI_DI_ZUCCA/DASHBOARD-FIORI-DI-ZUCCA.html',
   './FIORI_DI_ZUCCA/assets/dish_final.jpg',
   './FIORI_DI_ZUCCA/assets/ingredients_flatlay.jpg',
