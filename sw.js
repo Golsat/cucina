@@ -1,5 +1,5 @@
 // Service worker: cache offline di tutta l'app. Incrementa VERSION quando modifichi i file.
-const VERSION = 'cucina-8d0d76fd22';
+const VERSION = 'cucina-ba63cc1036';
 const FILES = [
   './',
   './FARAONA/DASHBOARD-FARAONA.html',
@@ -13,11 +13,12 @@ const FILES = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './index.html',
-  './manifest.json'
+  './manifest.json',
+  './versione.json'
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -31,8 +32,9 @@ self.addEventListener('activate', e => {
 // Rete prima (contenuti sempre aggiornati se online), cache come ripiego fuori rete.
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  if (e.request.url.includes('versione.json')) return; // il controllo aggiornamenti non usa mai copie salvate
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request, { cache: 'no-cache' }) // chiede sempre al sito: senza, il browser tiene la copia per 10 minuti
       .then(res => {
         const copy = res.clone();
         caches.open(VERSION).then(c => c.put(e.request, copy));
